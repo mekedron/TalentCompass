@@ -117,6 +117,28 @@ def main():
         assert plan.total == 51
         assert not missing
 
+        # Player changes: move the points of every row of the order to the first talent
+        # that fits there, check the result, then restore the guide.
+        g.TalentCompassCharDB = lua.table_from({"build": build["id"]})
+        active = ns.GetActiveBuild()
+        moved = 0
+        for row in active.order.values():
+            options = ns.ReplacementOptions(active, row.first, row.first + row[2] - 1)
+            if len(options) == 0:
+                continue
+            option = options[1]
+            count = option.counts[len(option.counts)]
+            ns.SetOverride(active, row.first, count, option.key)
+            changed = ns.GetActiveBuild()
+            assert changed.changedCount == count, (row[1], option.key, changed.changedCount, count)
+            assert ns.ValidateSteps(changed.steps)
+            assert changed.steps[row.first] == option.key
+            assert ns.ComputePlan(changed, scan).total == 51
+            ns.RestoreSteps(changed, row.first, row.first + count - 1)
+            assert ns.GetActiveBuild().changedCount == 0
+            moved += 1
+        print(f"   overrides: {moved}/{len(active.order)} rows can take another talent")
+
 
 if __name__ == "__main__":
     main()

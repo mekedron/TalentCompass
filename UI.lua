@@ -11,6 +11,7 @@ local GREEN = { 0.25, 0.9, 0.35 }
 local GREY = { 0.6, 0.6, 0.6 }
 local RED = { 1, 0.3, 0.25 }
 local WHITE = { 0.92, 0.9, 0.85 }
+local CHANGED = { 0.31, 0.76, 0.97 }
 
 local ROLE_ATLAS = {
 	DPS = "UI-LFG-RoleIcon-DPS",
@@ -21,94 +22,14 @@ local ROLE_ATLAS = {
 
 local panel
 local currentTab = 1
+local RowMenu
 
 local function Color(fs, c)
 	fs:SetTextColor(c[1], c[2], c[3])
 end
 
----------------------------------------------------------------------------
--- Scrollable content builder
----------------------------------------------------------------------------
-
-local Content = {}
-Content.__index = Content
-
-local function NewContent(parent)
-	local self = setmetatable({}, Content)
-	local scroll = CreateFrame("ScrollFrame", "TalentCompassScroll", parent, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 8, -8)
-	scroll:SetPoint("BOTTOMRIGHT", -28, 8)
-	local child = CreateFrame("Frame", nil, scroll)
-	child:SetSize(CONTENT_WIDTH, 10)
-	scroll:SetScrollChild(child)
-	self.scroll, self.child = scroll, child
-	self.fontPool = {}
-	self.rowPool = {}
-	self.used = {}
-	self.y = 0
-	return self
-end
-
-function Content:Clear()
-	for _, widget in ipairs(self.used) do
-		widget:Hide()
-		widget:ClearAllPoints()
-		if widget.isRow then
-			table.insert(self.rowPool, widget)
-		else
-			table.insert(self.fontPool, widget)
-		end
-	end
-	wipe(self.used)
-	self.y = 0
-end
-
-function Content:Finish()
-	self.child:SetHeight(math.max(10, self.y + 8))
-	self.scroll:SetVerticalScroll(0)
-	if self.scroll.UpdateScrollChildRect then
-		self.scroll:UpdateScrollChildRect()
-	end
-end
-
-function Content:Space(px)
-	self.y = self.y + (px or 8)
-end
-
-function Content:Text(text, font, color, indent)
-	local fs = table.remove(self.fontPool) or ns.CreateText(self.child, "OVERLAY")
-	fs:SetFontObject(ns.Font(font or "GameFontHighlight"))
-	fs:SetJustifyH("LEFT")
-	fs:SetJustifyV("TOP")
-	fs:SetWordWrap(true)
-	fs:SetSpacing(2)
-	fs:SetWidth(CONTENT_WIDTH - (indent or 0))
-	fs:SetPoint("TOPLEFT", self.child, "TOPLEFT", indent or 0, -self.y)
-	fs:SetText(text)
-	Color(fs, color or WHITE)
-	fs:Show()
-	table.insert(self.used, fs)
-	self.y = self.y + fs:GetStringHeight() + 4
-	return fs
-end
-
-function Content:Header(text)
-	self:Space(4)
-	self:Text(text, "GameFontNormalLarge", GOLD)
-	self:Space(2)
-end
-
-function Content:Bullets(items, numbered)
-	for i, item in ipairs(items or {}) do
-		local prefix = numbered and ("|cffffd100" .. i .. ".|r ") or "|cffffd100–|r "
-		self:Text(prefix .. item, "GameFontHighlight", WHITE, 6)
-		self:Space(2)
-	end
-end
-
 local function CreateRow(parent)
 	local row = CreateFrame("Button", nil, parent)
-	row.isRow = true
 	row:SetHeight(24)
 	row.Bg = row:CreateTexture(nil, "BACKGROUND")
 	row.Bg:SetAllPoints()
@@ -135,12 +56,25 @@ local function CreateRow(parent)
 	row.Check:SetAtlas("common-icon-checkmark")
 	row.Check:SetSize(14, 14)
 	row.Check:SetPoint("RIGHT", row.Rank, "LEFT", -2, 0)
+	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	row:SetScript("OnClick", function(self)
+		if self.menu and MenuUtil and MenuUtil.CreateContextMenu then
+			MenuUtil.CreateContextMenu(self, self.menu)
+		end
+	end)
 	row:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		if self.spellID then
 			GameTooltip:SetSpellByID(self.spellID)
 		else
 			GameTooltip:SetText(self.Name:GetText() or "")
+		end
+		if self.guideText then
+			GameTooltip:AddLine(" ")
+			GameTooltip:AddLine(self.guideText, 0.31, 0.76, 0.97, true)
+		end
+		if self.menu then
+			GameTooltip:AddLine(L.ROW_CLICK_HINT, 0.6, 0.6, 0.6, true)
 		end
 		GameTooltip:Show()
 	end)
@@ -149,15 +83,17 @@ local function CreateRow(parent)
 end
 
 -- state: "done", "next", "partial", "todo", "missing", "off"
-function Content:TalentRow(levelText, icon, name, rankText, state, spellID)
-	local row = table.remove(self.rowPool) or CreateRow(self.child)
+function ns.Content:TalentRow(levelText, icon, name, rankText, state, spellID)
+	local row = self:Acquire("talent", CreateRow)
 	row:SetPoint("TOPLEFT", self.child, "TOPLEFT", 0, -self.y)
-	row:SetWidth(CONTENT_WIDTH)
+	row:SetWidth(self.width)
 	row.Level:SetText(levelText or "")
 	row.Icon:SetTexture(icon or 134400)
 	row.Name:SetText(name)
 	row.Rank:SetText(rankText or "")
 	row.spellID = spellID
+	row.menu = nil
+	row.guideText = nil
 	row.Bg:SetShown(state == "next")
 	row.Check:SetShown(state == "done")
 	row.Icon:SetDesaturated(state == "todo" or state == "missing")
@@ -176,7 +112,6 @@ function Content:TalentRow(levelText, icon, name, rankText, state, spellID)
 	end
 	Color(row.Rank, state == "done" and GREEN or WHITE)
 	row:Show()
-	table.insert(self.used, row)
 	self.y = self.y + 26
 	return row
 end
@@ -217,6 +152,78 @@ local function UpdateNextCard(plan, scan)
 	panel.Progress.Text:SetText(L.PROGRESS:format(done, total))
 end
 
+local function TreeName(treeIndex, scan)
+	for _, t in ipairs(scan and scan.talents or {}) do
+		if t.treeIndex == treeIndex and t.treeName then
+			return t.treeName
+		end
+	end
+	local data = ns.GetClassData()
+	return data and data.trees and T(data.trees[treeIndex]) or tostring(treeIndex)
+end
+
+-- Context menu of a point order row: put these points into another talent.
+RowMenu = function(build, scan, first, last, key, changed)
+	return function(_, root)
+		local level = ns.FIRST_TALENT_LEVEL - 1
+		root:CreateTitle(LevelRange(level + first, level + last) .. ": " .. ns.TalentDisplayName(key, ns.ResolveTalent(scan, key)))
+
+		local data = ns.GetClassData()
+		local options = ns.ReplacementOptions(build, first, last)
+		if #options == 0 then
+			root:CreateTitle(L.NO_REPLACEMENT)
+		else
+			root:CreateTitle(L.TAKE_INSTEAD)
+			local treeMenus = {}
+			for _, option in ipairs(options) do
+				local meta = data.talents[option.key]
+				local treeMenu = treeMenus[meta.tree]
+				if not treeMenu then
+					treeMenu = root:CreateButton(TreeName(meta.tree, scan))
+					treeMenus[meta.tree] = treeMenu
+				end
+				local talent = ns.ResolveTalent(scan, option.key)
+				local name = ns.TalentDisplayName(option.key, talent)
+				local function Apply(count)
+					return function()
+						ns.SetOverride(build, first, count, option.key)
+					end
+				end
+				local function CountLabel(count)
+					return LevelRange(level + first, level + first + count - 1)
+				end
+				if #option.counts == 1 then
+					local count = option.counts[1]
+					local label = name
+					if last > first then
+						label = name .. " (" .. CountLabel(count) .. ")"
+					end
+					treeMenu:CreateButton(label, Apply(count))
+				else
+					local talentMenu = treeMenu:CreateButton(name)
+					for _, count in ipairs(option.counts) do
+						talentMenu:CreateButton(CountLabel(count), Apply(count))
+					end
+				end
+			end
+		end
+
+		if changed or (build.changedCount or 0) > 0 then
+			root:CreateDivider()
+		end
+		if changed then
+			root:CreateButton(L.RESTORE_GUIDE, function()
+				ns.RestoreSteps(build, first, last)
+			end)
+		end
+		if (build.changedCount or 0) > 0 then
+			root:CreateButton(L.RESET_CHANGES, function()
+				ns.ResetOverrides(build)
+			end)
+		end
+	end
+end
+
 local function RenderTalents(c, build, plan, scan)
 
 	if scan and scan.unspent > 0 then
@@ -235,6 +242,11 @@ local function RenderTalents(c, build, plan, scan)
 	end
 
 	c:Header(L.ORDER)
+	if (build.changedCount or 0) > 0 then
+		c:Text(L.CHANGED_COUNT:format(build.changedCount, ns.TOTAL_POINTS), "GameFontHighlightSmall", CHANGED)
+	else
+		c:Text(L.ORDER_HINT, "GameFontHighlightSmall", GREY)
+	end
 	local level = ns.FIRST_TALENT_LEVEL - 1
 	local stepIndex = 1
 	local before = {}
@@ -267,14 +279,26 @@ local function RenderTalents(c, build, plan, scan)
 			end
 		end
 		local maxRanks = (talent and talent.maxRanks) or build.target[key]
-		c:TalentRow(
+		local name = ns.TalentDisplayName(key, talent)
+		if entry.guide then
+			name = name .. " |cff4fc3f7*|r"
+		end
+		local row = c:TalentRow(
 			LevelRange(level + first, level + last),
 			talent and talent.icon,
-			ns.TalentDisplayName(key, talent),
+			name,
 			(from + 1 == to and to or ((from + 1) .. "–" .. to)) .. "/" .. maxRanks,
 			state,
 			talent and talent.spellID
 		)
+		if entry.guide then
+			local names = {}
+			for _, g in ipairs(entry.guide) do
+				table.insert(names, ns.TalentDisplayName(g, ns.ResolveTalent(scan, g)))
+			end
+			row.guideText = L.CHANGED_FROM:format(table.concat(names, ", "))
+		end
+		row.menu = RowMenu(build, scan, first, last, key, entry.guide ~= nil)
 		stepIndex = last + 1
 	end
 
@@ -471,6 +495,22 @@ local function CreatePanel()
 	end)
 	panel.LangDropdown = lang
 
+	local quests = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+	quests:SetSize(120, 22)
+	quests:SetPoint("RIGHT", lang, "LEFT", -6, 0)
+	quests:SetScript("OnClick", function()
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+		ns.ToggleQuests()
+	end)
+	quests:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L.QUESTS_BUTTON, 1, 0.82, 0)
+		GameTooltip:AddLine(L.QUESTS_BUTTON_TOOLTIP, 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	quests:SetScript("OnLeave", GameTooltip_Hide)
+	panel.QuestsButton = quests
+
 	panel.BuildsLabel = ns.CreateText(panel, "OVERLAY", "GameFontNormal")
 	panel.BuildsLabel:SetPoint("TOPLEFT", 64, -34)
 
@@ -559,7 +599,7 @@ local function CreatePanel()
 	inset:SetPoint("TOPLEFT", 10, -340)
 	inset:SetPoint("BOTTOMRIGHT", -8, 40)
 	panel.Inset = inset
-	panel.content = NewContent(inset)
+	panel.content = ns.NewContent(inset, CONTENT_WIDTH)
 
 	-- Options
 	panel.HighlightCheck = CreateCheckbox(panel, "HIGHLIGHT",
@@ -593,6 +633,8 @@ function ns.RefreshStatic()
 		tab:SetText(L[tab.textKey])
 		PanelTemplates_TabResize(tab, 6)
 	end
+	panel.QuestsButton:SetText(L.QUESTS_BUTTON)
+	panel.QuestsButton:SetShown(ns.GetQuestData() ~= nil)
 	panel.HighlightCheck.Label:SetText(L.HIGHLIGHT)
 	panel.ChatCheck.Label:SetText(L.CHAT_HINTS)
 	panel.LangDropdown:GenerateMenu()
@@ -616,11 +658,12 @@ local function UpdatePanel(plan, build, scan)
 		if b then
 			card.build = b
 			card.Icon:SetTexture(BuildIcon(b, scan))
-			card.Name:SetText(T(b.name))
+			local effective = ns.ApplyOverrides(b)
+			card.Name:SetText(T(b.name) .. (((effective.changedCount or 0) > 0) and " |cff4fc3f7*|r" or ""))
 			card.Role:SetAtlas(ROLE_ATLAS[b.role] or ROLE_ATLAS.DPS)
 			local roleText = L["ROLE_" .. (b.role or "DPS")]
 			if scan and scan.spent > 0 then
-				roleText = roleText .. ", |cff80ff80" .. L.MATCH:format(ns.MatchBuild(b, scan).percent) .. "|r"
+				roleText = roleText .. ", |cff80ff80" .. L.MATCH:format(ns.MatchBuild(effective, scan).percent) .. "|r"
 			end
 			card.RoleText:SetText(roleText .. " — " .. (T(b.summary) or ""))
 			local selected = build and b.id == build.id

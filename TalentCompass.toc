@@ -1,16 +1,19 @@
 ## Interface: 16001
 ## Title: Talent Compass
 ## Title-ruRU: Talent Compass — билды талантов
-## Notes: Popular talent builds for your class: highlights the next talent on the tree, plus rotation, stats and gear advice.
-## Notes-ruRU: Популярные билды для вашего класса: подсвечивает следующий талант на дереве, подсказывает ротацию, статы и экипировку.
+## Notes: Popular talent builds for your class: highlights the next talent on the tree, plus rotation, stats and gear advice, class quests and quest rewards worth taking.
+## Notes-ruRU: Популярные билды для вашего класса: подсвечивает следующий талант на дереве, подсказывает ротацию, статы и экипировку, классовые задания и полезные награды за задания.
 ## Author: mekedron
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Misc_Book_11
 ## SavedVariables: TalentCompassDB
 ## SavedVariablesPerCharacter: TalentCompassCharDB
+## OptionalDeps: TomTom, Guidelime, Auctionator
 
 Locales.lua
 Core.lua
+Widgets.lua
+Quests.lua
 Data\WARRIOR.lua
 Data\PALADIN.lua
 Data\HUNTER.lua
@@ -20,5 +23,7 @@ Data\SHAMAN.lua
 Data\MAGE.lua
 Data\WARLOCK.lua
 Data\DRUID.lua
+Data\Quests\WARRIOR.lua
 Highlight.lua
 UI.lua
+QuestsUI.lua

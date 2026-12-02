@@ -1,0 +1,379 @@
+{
+ "class": "WARRIOR",
+ "bands": [
+  {
+   "min": 1,
+   "max": 9,
+   "title_en": "Starting quests",
+   "title_ru": "Стартовые задания",
+   "note_en": "Letters and notes from the starting zone that send you to your warrior trainer.",
+   "note_ru": "Письма и записки в стартовой зоне, которые отправляют к наставнику воинов."
+  },
+  {
+   "min": 10,
+   "max": 19,
+   "title_en": "Level 10: Defensive Stance and a class weapon",
+   "title_ru": "10 уровень: «Оборонительная стойка» и классовое оружие",
+   "note_en": "In Forever, Defensive Stance comes from a level 10 class quest. A tank needs it before the first dungeons. Ask your warrior trainer in the capital. The weapon quests of the same level give a good early weapon.",
+   "note_ru": "В Forever «Оборонительная стойка» выдаётся за классовое задание 10 уровня. Танку она нужна до первых подземелий. Спросите наставника воинов в столице. Задания на оружие того же уровня дают хорошее раннее оружие.",
+   "must": true
+  },
+  {
+   "min": 20,
+   "max": 29,
+   "title_en": "Levels 20–30: class armor",
+   "title_ru": "20–30 уровни: классовая броня",
+   "note_en": "A chain that starts at level 20 and ends around level 30 with a choice of a warrior armor piece. Pick the one that fills your weakest slot.",
+   "note_ru": "Цепочка начинается на 20 уровне и заканчивается около 30 выбором предмета брони воина. Берите тот, что закрывает самый слабый слот."
+  },
+  {
+   "min": 30,
+   "max": 49,
+   "title_en": "Level 30: Berserker Stance and the Whirlwind weapon",
+   "title_ru": "30 уровень: «Стойка берсерка» и оружие «Вихря»",
+   "note_en": "The Islander and The Affray teach Berserker Stance (Intercept, Berserker Rage, Pummel). The chain continues to Cyclonian and The Summoning and ends with Whirlwind Weapon: Whirlwind Axe, Sword or Heart (one of the best weapons for levels 40–50). The fights are hard: bring a friend.",
+   "note_ru": "«Островитянин» и «Схватка» дают «Стойку берсерка» (Перехват, Ярость берсерка, Зуботычина). Цепочка продолжается заданиями про Циклониана и Призыв и заканчивается «Оружием Вихря»: топор, меч или булава (одно из лучших орудий на 40–50 уровнях). Бои тяжёлые: возьмите напарника.",
+   "must": true
+  },
+  {
+   "min": 50,
+   "max": 53,
+   "title_en": "Level 50: a fallen hero",
+   "title_ru": "50 уровень: павший герой",
+   "note_en": "A class chain in the Swamp of Sorrows and the Hinterlands with a good reward for a warrior.",
+   "note_ru": "Классовая цепочка в Болоте Печали и Внутренних землях с хорошей наградой для воина."
+  },
+  {
+   "min": 54,
+   "max": 60,
+   "title_en": "Levels 54–60",
+   "title_ru": "54–60 уровни",
+   "note_en": "Late class quests. Check the requirements in the tooltip.",
+   "note_ru": "Поздние классовые задания. Требования смотрите в подсказке."
+  }
+ ],
+ "auction": [
+  {
+   "from": 10,
+   "to": 19,
+   "items": [
+    {
+     "id": 2864,
+     "req": 13,
+     "why_en": "Blacksmithing mail chest, +4 Str +3 Sta",
+     "why_ru": "Кольчужная грудь кузнецов, +4 к силе, +3 к выносливости"
+    },
+    {
+     "id": 2857,
+     "req": 13,
+     "why_en": "Forever made it a green: +3 Str +2 Sta",
+     "why_ru": "В Forever стал зелёным: +3 к силе, +2 к выносливости"
+    },
+    {
+     "id": 2854,
+     "req": 14,
+     "why_en": "Forever made it a green: +2 Str +2 Sta",
+     "why_ru": "В Forever стали зелёными: +2 к силе, +2 к выносливости"
+    },
+    {
+     "id": 12982,
+     "req": 16,
+     "why_en": "Mail boots, +3 Str +7 Sta",
+     "why_ru": "Кольчужные сапоги, +3 к силе, +7 к выносливости"
+    },
+    {
+     "id": 12985,
+     "req": 17,
+     "why_en": "+4 Defense, rare this early",
+     "why_ru": "+4 к защите, редкость на таком уровне"
+    },
+    {
+     "id": 12997,
+     "req": 19,
+     "why_en": "547 armor shield, +6 Str +3 Sta",
+     "why_ru": "Щит с 547 брони, +6 к силе, +3 к выносливости"
+    },
+    {
+     "id": 1483,
+     "req": 16,
+     "why_en": "1H mace, +3 Str +3 Sta",
+     "why_ru": "Одноручная булава, +3 к силе, +3 к выносливости"
+    },
+    {
+     "id": 2059,
+     "req": 19,
+     "why_en": "+4 Agi +5 Sta",
+     "why_ru": "+4 к ловкости, +5 к выносливости"
+    }
+   ]
+  },
+  {
+   "from": 20,
+   "to": 29,
+   "items": [
+    {
+     "id": 1717,
+     "req": 25,
+     "why_en": "Mail chest, +9 Defense, +60 bonus armor",
+     "why_ru": "Кольчужная грудь, +9 к защите, +60 брони"
+    },
+    {
+     "id": 3842,
+     "req": 26,
+     "why_en": "Blacksmithing mail legs, +8 Str +8 Sta",
+     "why_ru": "Кольчужные поножи кузнецов, +8 к силе, +8 к выносливости"
+    },
+    {
+     "id": 3485,
+     "req": 25,
+     "why_en": "Blacksmithing mail gloves, +5 Str +6 Sta",
+     "why_ru": "Кольчужные перчатки кузнецов, +5 к силе, +6 к выносливости"
+    },
+    {
+     "id": 9405,
+     "req": 28,
+     "why_en": "+12 Str, +3 Defense",
+     "why_ru": "+12 к силе, +3 к защите"
+    },
+    {
+     "id": 7787,
+     "req": 26,
+     "why_en": "+7 Sta, +1% block chance",
+     "why_ru": "+7 к выносливости, +1% к блоку"
+    },
+    {
+     "id": 13087,
+     "req": 28,
+     "why_en": "+4 Str +9 Sta",
+     "why_ru": "+4 к силе, +9 к выносливости"
+    },
+    {
+     "id": 2039,
+     "req": 24,
+     "why_en": "+8 Sta",
+     "why_ru": "+8 к выносливости"
+    },
+    {
+     "id": 7786,
+     "req": 25,
+     "why_en": "Fast 2.3 speed 1H axe, +3 Str +5 Sta",
+     "why_ru": "Быстрый одноручный топор (2.3), +3 к силе, +5 к выносливости"
+    }
+   ]
+  },
+  {
+   "from": 30,
+   "to": 39,
+   "items": [
+    {
+     "id": 10328,
+     "req": 34,
+     "why_en": "Mail chest, +8 Str +19 Sta",
+     "why_ru": "Кольчужная грудь, +8 к силе, +19 к выносливости"
+    },
+    {
+     "id": 287002,
+     "req": 35,
+     "why_en": "Forever only: +8 Str +15 Sta +8 Defense",
+     "why_ru": "Только в Forever: +8 к силе, +15 к выносливости, +8 к защите"
+    },
+    {
+     "id": 3837,
+     "req": 33,
+     "why_en": "Blacksmithing, +10 Str +10 Sta in Forever",
+     "why_ru": "Кузнечное дело, в Forever +10 к силе, +10 к выносливости"
+    },
+    {
+     "id": 13199,
+     "req": 36,
+     "why_en": "Mail bracers, +5 Str +11 Sta",
+     "why_ru": "Кольчужные наручи, +5 к силе, +11 к выносливости"
+    },
+    {
+     "id": 1204,
+     "req": 36,
+     "why_en": "1308 armor, +7 Str +7 Sta, thorns",
+     "why_ru": "1308 брони, +7 к силе, +7 к выносливости, шипы"
+    },
+    {
+     "id": 13088,
+     "req": 36,
+     "why_en": "+4 Str +11 Sta",
+     "why_ru": "+4 к силе, +11 к выносливости"
+    },
+    {
+     "id": 13121,
+     "req": 33,
+     "why_en": "+4 Agi +10 Sta",
+     "why_ru": "+4 к ловкости, +10 к выносливости"
+    },
+    {
+     "id": 868,
+     "req": 38,
+     "why_en": "Tank mace: +100 armor, +5 Defense",
+     "why_ru": "Танковая булава: +100 брони, +5 к защите"
+    }
+   ]
+  },
+  {
+   "from": 40,
+   "to": 49,
+   "items": [
+    {
+     "id": 7930,
+     "req": 41,
+     "why_en": "Blacksmithing plate, +15 Sta, +90 bonus armor",
+     "why_ru": "Латы кузнецов, +15 к выносливости, +90 брони"
+    },
+    {
+     "id": 287013,
+     "req": 41,
+     "why_en": "Forever only: +8 Str +19 Sta +8 Defense",
+     "why_ru": "Только в Forever: +8 к силе, +19 к выносливости, +8 к защите"
+    },
+    {
+     "id": 284848,
+     "req": 42,
+     "why_en": "Forever only: +5 Str +11 Sta +4 Defense",
+     "why_ru": "Только в Forever: +5 к силе, +11 к выносливости, +4 к защите"
+    },
+    {
+     "id": 12550,
+     "req": 48,
+     "why_en": "+14 Str, +5 Defense",
+     "why_ru": "+14 к силе, +5 к защите"
+    },
+    {
+     "id": 1979,
+     "req": 45,
+     "why_en": "+11 Str +15 Sta, armor proc",
+     "why_ru": "+11 к силе, +15 к выносливости, срабатывание на броню"
+    },
+    {
+     "id": 287024,
+     "req": 47,
+     "why_en": "Forever only: +11 Sta +5 Defense +15 AP",
+     "why_ru": "Только в Forever: +11 к выносливости, +5 к защите, +15 к силе атаки"
+    },
+    {
+     "id": 284197,
+     "req": 47,
+     "why_en": "Forever only: +8 Sta +5 Defense",
+     "why_ru": "Только в Forever: +8 к выносливости, +5 к защите"
+    },
+    {
+     "id": 7946,
+     "req": 44,
+     "why_en": "Forever rework: +7 Sta +4 Defense",
+     "why_ru": "Переделан в Forever: +7 к выносливости, +4 к защите"
+    }
+   ]
+  },
+  {
+   "from": 50,
+   "to": 60,
+   "items": [
+    {
+     "id": 12620,
+     "req": 57,
+     "why_en": "Blacksmithing, +12 Str +25 Sta +9 Defense",
+     "why_ru": "Кузнечное дело, +12 к силе, +25 к выносливости, +9 к защите"
+    },
+    {
+     "id": 12618,
+     "req": 58,
+     "why_en": "Blacksmithing, +12 Str +26 Sta +9 Defense",
+     "why_ru": "Кузнечное дело, +12 к силе, +26 к выносливости, +9 к защите"
+    },
+    {
+     "id": 14552,
+     "req": 50,
+     "why_en": "+20 Sta, +10 Defense",
+     "why_ru": "+20 к выносливости, +10 к защите"
+    },
+    {
+     "id": 13072,
+     "req": 55,
+     "why_en": "+9 Str +14 Sta +10 Defense",
+     "why_ru": "+9 к силе, +14 к выносливости, +10 к защите"
+    },
+    {
+     "id": 13091,
+     "req": 52,
+     "why_en": "+7 Sta, +10 Defense",
+     "why_ru": "+7 к выносливости, +10 к защите"
+    },
+    {
+     "id": 18413,
+     "req": 57,
+     "why_en": "+170 bonus armor, +5 Defense",
+     "why_ru": "+170 брони, +5 к защите"
+    },
+    {
+     "id": 1168,
+     "req": 54,
+     "why_en": "2256 armor, life drain and fire procs when struck",
+     "why_ru": "2256 брони, вытягивание жизни и огонь при ударах по вам"
+    },
+    {
+     "id": 2246,
+     "req": 53,
+     "why_en": "+11 Str +7 Agi +17 Sta",
+     "why_ru": "+11 к силе, +7 к ловкости, +17 к выносливости"
+    }
+   ]
+  }
+ ],
+ "suffixes": [
+  {
+   "en": "of the Bear",
+   "ru": "со знаком медведя",
+   "why_en": "Strength and Stamina: the best leveling tank suffix",
+   "why_ru": "Сила и выносливость: лучший суффикс танка при прокачке"
+  },
+  {
+   "en": "of Defense",
+   "ru": "с печатью защиты",
+   "why_en": "Defense: fewer hits and crits taken, best for dungeons",
+   "why_ru": "Защита: меньше попаданий и критов по вам, лучше всего для подземелий"
+  },
+  {
+   "en": "of Stamina",
+   "ru": "с печатью выносливости",
+   "why_en": "The most health per item",
+   "why_ru": "Больше всего здоровья с предмета"
+  },
+  {
+   "en": "of the Monkey",
+   "ru": "со знаком мартышки",
+   "why_en": "Agility and Stamina: health, dodge, armor and crit",
+   "why_ru": "Ловкость и выносливость: здоровье, уклонение, броня и крит"
+  },
+  {
+   "en": "of Blocking",
+   "ru": "с печатью отражения",
+   "why_en": "Block chance and Strength: more blocks for Revenge",
+   "why_ru": "Блок и сила: больше блоков для «Реванша»"
+  },
+  {
+   "en": "of the Tiger",
+   "ru": "со знаком тигра",
+   "why_en": "Strength and Agility: damage and threat, little health",
+   "why_ru": "Сила и ловкость: урон и угроза, мало здоровья"
+  },
+  {
+   "en": "of Strength",
+   "ru": "со знаком силы",
+   "why_en": "Threat and block value",
+   "why_ru": "Угроза и показатель блокирования"
+  },
+  {
+   "en": "of Toughness",
+   "ru": "с печатью крепости",
+   "why_en": "Flat armor, filler for slots with little armor",
+   "why_ru": "Броня, заполнитель для слотов с малой бронёй"
+  }
+ ],
+ "auction_note_en": "Items checked in the Wowhead Forever database (Bind on Equip, required level). Prices come from Auctionator after a scan. In the Russian client, search suffixes by the noun alone (медведя, мартышки, защиты, выносливости).",
+ "auction_note_ru": "Предметы сверены с базой Wowhead Forever (становятся персональными при надевании, требуемый уровень). Цены берутся из Auctionator после сканирования. В русском клиенте ищите суффиксы по одному слову (медведя, мартышки, защиты, выносливости)."
+}

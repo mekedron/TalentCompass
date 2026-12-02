@@ -84,10 +84,208 @@ function ns.GetActiveBuild()
 	local wanted = TalentCompassCharDB.build
 	for _, build in ipairs(data.builds) do
 		if build.id == wanted then
-			return build
+			return ns.ApplyOverrides(build)
 		end
 	end
-	return data.builds[1]
+	return ns.ApplyOverrides(data.builds[1])
+end
+
+---------------------------------------------------------------------------
+-- Player changes to a guide build
+--
+-- Stored per character: TalentCompassCharDB.overrides[buildID][stepIndex] = talent key.
+-- Step 1 is the point spent at level 10.
+---------------------------------------------------------------------------
+
+local function GetOverrides(buildID, create)
+	local all = TalentCompassCharDB.overrides
+	if not all then
+		if not create then
+			return nil
+		end
+		all = {}
+		TalentCompassCharDB.overrides = all
+	end
+	if not all[buildID] and create then
+		all[buildID] = {}
+	end
+	return all[buildID]
+end
+
+-- True if a point order is legal: no talent above its maximum rank and every point
+-- has 5 points per tier above it in the same tree.
+function ns.ValidateSteps(steps)
+	local data = ns.GetClassData()
+	local talents = data and data.talents
+	if not talents then
+		return false
+	end
+	local spent, ranks = {}, {}
+	for _, key in ipairs(steps) do
+		local meta = talents[key]
+		if not meta then
+			return false
+		end
+		ranks[key] = (ranks[key] or 0) + 1
+		if ranks[key] > (meta.max or 1) then
+			return false
+		end
+		if (spent[meta.tree] or 0) < 5 * ((meta.tier or 1) - 1) then
+			return false
+		end
+		spent[meta.tree] = (spent[meta.tree] or 0) + 1
+	end
+	return true
+end
+
+-- Groups a point order into rows of the same talent. Each row:
+-- { key, ranks, first = step index, guide = { guide keys } or nil when it follows the guide }
+local function GroupSteps(steps, replaced)
+	local order = {}
+	for i, key in ipairs(steps) do
+		local row = order[#order]
+		local changed = replaced[i] ~= nil
+		if row and row[1] == key and (row.guide ~= nil) == changed then
+			row[2] = row[2] + 1
+		else
+			row = { key, 1, first = i, guide = changed and {} or nil }
+			table.insert(order, row)
+		end
+		if changed then
+			local seen = false
+			for _, g in ipairs(row.guide) do
+				seen = seen or g == replaced[i]
+			end
+			if not seen then
+				table.insert(row.guide, replaced[i])
+			end
+		end
+	end
+	return order
+end
+
+local function Derive(build, steps, replaced, changedCount)
+	local target = {}
+	for _, key in ipairs(steps) do
+		target[key] = (target[key] or 0) + 1
+	end
+	return setmetatable({
+		base = build,
+		steps = steps,
+		target = target,
+		order = GroupSteps(steps, replaced),
+		changedCount = changedCount,
+	}, { __index = build })
+end
+
+-- The build as this character plays it: the guide with the player's changes applied.
+-- Saved changes that no longer fit the guide data are ignored.
+function ns.ApplyOverrides(build)
+	if not build or build.base then
+		return build
+	end
+	local overrides = GetOverrides(build.id)
+	local steps, replaced, changedCount = {}, {}, 0
+	for i, key in ipairs(build.steps) do
+		local o = overrides and overrides[i]
+		if o and o ~= key then
+			steps[i] = o
+			replaced[i] = key
+			changedCount = changedCount + 1
+		else
+			steps[i] = key
+		end
+	end
+	if changedCount > 0 and not ns.ValidateSteps(steps) then
+		return Derive(build, build.steps, {}, 0)
+	end
+	return Derive(build, steps, replaced, changedCount)
+end
+
+-- Talents that can take points first..last of a build instead of the current choice.
+-- Returns { { key = talentKey, counts = { n, ... } } } where n points starting at
+-- `first` can be moved to that talent without breaking the tree rules.
+function ns.ReplacementOptions(build, first, last)
+	local data = ns.GetClassData()
+	local options = {}
+	if not data or not data.talents then
+		return options
+	end
+	for key in pairs(data.talents) do
+		local counts = {}
+		for count = 1, last - first + 1 do
+			local steps = {}
+			local differs = false
+			for i, k in ipairs(build.steps) do
+				if i >= first and i < first + count then
+					steps[i] = key
+					differs = differs or k ~= key
+				else
+					steps[i] = k
+				end
+			end
+			if differs and ns.ValidateSteps(steps) then
+				table.insert(counts, count)
+			end
+		end
+		if #counts > 0 then
+			table.insert(options, { key = key, counts = counts })
+		end
+	end
+	table.sort(options, function(a, b)
+		local ma, mb = data.talents[a.key], data.talents[b.key]
+		if ma.tree ~= mb.tree then
+			return ma.tree < mb.tree
+		end
+		if ma.tier ~= mb.tier then
+			return ma.tier < mb.tier
+		end
+		if (ma.col or 0) ~= (mb.col or 0) then
+			return (ma.col or 0) < (mb.col or 0)
+		end
+		return a.key < b.key
+	end)
+	return options
+end
+
+-- Puts `count` points starting at step `first` into talent `key`.
+function ns.SetOverride(build, first, count, key)
+	local base = build.base or build
+	local overrides = GetOverrides(base.id, true)
+	for i = first, first + count - 1 do
+		if base.steps[i] == key then
+			overrides[i] = nil
+		else
+			overrides[i] = key
+		end
+	end
+	if not next(overrides) then
+		TalentCompassCharDB.overrides[base.id] = nil
+	end
+	ns.RequestRefresh()
+end
+
+-- Returns steps first..last to the guide's talents.
+function ns.RestoreSteps(build, first, last)
+	local base = build.base or build
+	local overrides = GetOverrides(base.id)
+	if overrides then
+		for i = first, last do
+			overrides[i] = nil
+		end
+		if not next(overrides) then
+			TalentCompassCharDB.overrides[base.id] = nil
+		end
+	end
+	ns.RequestRefresh()
+end
+
+function ns.ResetOverrides(build)
+	local base = build.base or build
+	if TalentCompassCharDB.overrides then
+		TalentCompassCharDB.overrides[base.id] = nil
+	end
+	ns.RequestRefresh()
 end
 
 function ns.SetActiveBuild(buildID)
@@ -371,7 +569,8 @@ end
 function ns.BestBuild(scan)
 	local data = ns.GetClassData()
 	local best, bestScore
-	for _, build in ipairs(data and data.builds or {}) do
+	for _, guide in ipairs(data and data.builds or {}) do
+		local build = ns.ApplyOverrides(guide)
 		local m = ns.MatchBuild(build, scan)
 		local score = m.matched - m.off
 		if not bestScore or score > bestScore then
@@ -514,9 +713,14 @@ end)
 
 SLASH_TALENTCOMPASS1 = "/tc"
 SLASH_TALENTCOMPASS2 = "/talentcompass"
-SlashCmdList.TALENTCOMPASS = function(msg)
-	msg = (msg or ""):lower():match("^%s*(.-)%s*$")
-	if msg == "dump" then
+SlashCmdList.TALENTCOMPASS = function(raw)
+	raw = (raw or ""):match("^%s*(.-)%s*$")
+	local msg = raw:lower()
+	if msg:match("^stats") then
+		ns.PrintItemStats(raw:match("|H.-|h.-|h") and raw:match("(|c.-|r)") or raw:match("^%S+%s+(.+)$"))
+	elseif msg == "quests" or msg == "q" then
+		ns.ToggleQuests()
+	elseif msg == "dump" then
 		Dump()
 	elseif msg == "reset" then
 		if ns.ResetPanelPosition then
